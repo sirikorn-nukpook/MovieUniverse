@@ -35,10 +35,9 @@ These are screenshots of the application. A running backend and MySQL database a
 
 My assigned responsibility in the team was database design. My work focused on translating the project's requirements into a relational data model for the interconnected media catalogue.
 
-- Designed the entity-relationship model and mapped it to relational schemas.
-- Worked with primary and foreign keys to model relationships between media, books, authors, directors, actors, genres, platforms and universes.
-- Modelled many-to-many relationships using junction tables, recursive sequel/remake relationships and entity subtypes.
-- Used MySQL and SQL schema definitions to represent the structure of the media catalogue.
+- Designed an Entity-Relationship Diagram (ERD) to model relationships among movies, series, books, and media universes.
+- Translated the ERD into relational tables.
+- Implemented the database schema using SQL in MySQL Workbench and populated it with sample media data.
 
 The stored procedure, trigger, API, security and frontend features described below are capabilities of the **team project**. See the team credits for the division of responsibilities.
 
