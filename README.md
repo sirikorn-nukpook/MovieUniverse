@@ -81,20 +81,21 @@ The server serves the frontend and REST endpoints. Controllers handle database o
 
 ## Local setup
 
-1. Install MySQL 8+, Node.js and npm.
+1. Install MySQL 8.0.18+, Node.js and npm.
 2. Run the schema and seed scripts in the order specified in the [technical & setup guide](PROJECT_GUIDE.md).
-3. In the backend directory, create a local `.env` with the database configuration and the password you configured for the application account.
+3. Create the dedicated local app account using [create_local_app_user.sql](media-universe-backend/sql/create_local_app_user.sql) as described in the guide. Copy the generated password privately into your local `.env` (using `.env.example` as a template).
 4. From the repository root, run:
 
 ```bash
 cd media-universe-backend
+test -f .env || cp .env.example .env  # fill DB_PASS with the generated password before starting
 npm install
-node app.js
+npm start
 ```
 
 Open [http://localhost:4500](http://localhost:4500).
 
-Use local demo accounts only; replace default credentials before public deployment. Never commit a real database password or the `.env` file. These instructions reflect the source layout; a full end-to-end installation test has not yet been performed on this fork.
+For local demonstration only. The original staff seed and account scripts contain demonstration credentials; do not deploy them or expose the app's port publicly. Never commit a real database password or the `.env` file. These instructions reflect the source layout; a full end-to-end installation test has not yet been performed on this fork.
 
 ## Further documentation
 

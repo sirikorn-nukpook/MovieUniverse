@@ -19,17 +19,20 @@ routes/*.routes.js          URL -> controller function, and who may call it
 sql/seed_staff_accounts.sql demo admin and developer accounts (bcrypt hashes)
 sql/routines.sql            stored procedure get_universe_media + trigger media_inherit_universe
 sql/visits.sql              JSON column Media.visits: visits per day to an information page
-sql/app_user.sql            least-privilege MySQL account media_app
+sql/create_local_app_user.sql  dedicated least-privilege MySQL account media_app
+sql/app_user.sql               original classroom account examples (local demo only)
 public/                     the 10 pages (HTML + css/style.css + js/)
 curl-commands.txt           ready-to-paste curl commands for every endpoint
 ```
 
 ## Configuration (`.env`)
 
+For fresh local setup, run `sql/create_local_app_user.sql` once after creating the schema, then copy `.env.example` to `.env` and enter the generated password. Requires MySQL 8.0.18+. Keep the original classroom credentials local; do not use them for public deployments.
+
 ```
 DB_HOST=localhost
-DB_USER=media_app            # from sql/app_user.sql — never root
-DB_PASS="MediaApp#2026"      # quoted because of the #
+DB_USER=media_app            # created by sql/create_local_app_user.sql; never root
+DB_PASS=YOUR_LOCAL_GENERATED_PASSWORD
 DB_NAME=MediaDB
 PORT=4500
 ```

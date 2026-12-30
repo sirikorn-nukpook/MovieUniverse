@@ -51,10 +51,10 @@ MovieUniverse/
 | 1 | `DB_lab_project/MediaDB_ALL_IN_ONE.sql` | creates `MediaDB` and loads the sample catalogue |
 | 2 | `media-universe-backend/sql/seed_staff_accounts.sql` | demo admin + developer (bcrypt-hashed) |
 | 3 | `media-universe-backend/sql/routines.sql` | stored procedure + trigger |
-| 4 | `media-universe-backend/sql/app_user.sql` | MySQL account `media_app` for the app |
+| 4 | `media-universe-backend/sql/create_local_app_user.sql` | creates a dedicated `media_app` login with a generated password (MySQL 8.0.18+) |
 | 5 | `media-universe-backend/sql/visits.sql` | adds the JSON column `Media.visits` (visits per day) for the visit statistics |
 
-For a fresh local setup, run the files in order. The schema script resets the sample database; do not run it against data you need to keep. If the visits column already exists, do not rerun step 5 unless you have reset the schema.
+For a fresh local setup, run the files in order. The schema script resets the sample database; do not run it against data you need to keep. If the visits column already exists, do not rerun step 5 unless you have reset the schema. Run step 4 once for a new account. Save the generated password from the result grid privately; if the account already exists, use its existing password or ask your local database administrator to reset it. The original `app_user.sql` is preserved for course demonstration and is not needed for this setup.
 
 **In MySQL Workbench**
 - Open each file with **File → Open SQL Script…** and run it with the plain **lightning ⚡ button**
@@ -66,12 +66,12 @@ For a fresh local setup, run the files in order. The schema script resets the sa
   `root` to set things up, the app logs in as `media_app`. Any change made in the website shows
   up in Workbench as soon as you re-run your `SELECT`.
 - *For the security demo:* add a second Workbench connection with user `media_app` (password from
-  `sql/app_user.sql`, default schema `MediaDB`). `SELECT` works there, but `DROP TABLE Watchlist;`
+  `sql/create_local_app_user.sql`, default schema `MediaDB`). `SELECT` works there, but `DROP TABLE Watchlist;`
   fails with *DROP command denied* — the least-privilege account in action.
 
 **2. App**
 
-Create `media-universe-backend/.env` locally with the following settings. Use the local password configured for `media_app` and never commit the `.env` file.
+Copy `media-universe-backend/.env.example` to `media-universe-backend/.env` locally with the following settings. Use the random password generated for `media_app`; never commit the `.env` file.
 
 ```dotenv
 DB_HOST=localhost
@@ -85,15 +85,16 @@ From the repository root:
 
 ```bash
 cd media-universe-backend
+test -f .env || cp .env.example .env  # fill DB_PASS before starting
 npm install
-node app.js
+npm start
 ```
 
-Open http://localhost:4500. This is the direct launch command based on the source layout; a full end-to-end startup test has not been performed on this fork.
+Open http://localhost:4500. This launch command uses the backend package's corrected start script; a full end-to-end startup test has not been performed on this fork.
 
 ## Demo accounts
 
-The staff seed script creates demonstration admin and developer accounts for a local classroom environment. Review the seed script for the demo setup; replace default demo credentials before any public deployment. Normal users can create an account through the login page.
+The staff seed script creates demonstration admin and developer accounts for a local classroom environment. Review the seed script for the demo setup; keep the app and port local. The existing demo credentials and classroom account scripts are not appropriate for public deployment. Normal users can create an account through the login page.
 
 ## Pages
 
