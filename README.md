@@ -48,7 +48,7 @@ The stored procedure, trigger, API, security and frontend features described bel
 
 ![Original Enhanced Entity–Relationship diagram created in Miro during database design](docs/images/erd.webp)
 
-*Original conceptual design created in Miro during the team project's database planning phase. It illustrates entity specializations, cardinalities, recursive sequel/remake relationships and many-to-many associations. The final [SQL schema](DB_lab_project/MediaDB_ALL_IN_ONE.sql) maps these relationships to relational tables; some participation and cardinality constraints differ in the implementation.*
+*Original conceptual design created in Miro during the team project's database planning phase. It illustrates entity specializations, cardinalities, recursive sequel/remake relationships and many-to-many associations. The final [SQL schema](DB_lab_project/MediaDB_ALL_IN_ONE.sql) maps these relationships to relational tables.*
 
 
 | Design concept | Project example |
