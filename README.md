@@ -42,6 +42,158 @@ My assigned responsibility in the team was database design. My work focused on t
 
 The stored procedure, trigger, API, security and frontend features described below are capabilities of the **team project**. See the team credits for the division of responsibilities.
 
+## Entity–relationship diagrams (ERD)
+
+The implemented relational schema contains **20 tables, 22 foreign key constraints and 5 junction tables**. The following diagrams are a portfolio-friendly representation of the team's original Database Design section (Project Proposal, pp. 8–12), checked against the final [MySQL schema](DB_lab_project/MediaDB_ALL_IN_ONE.sql). They show primary and foreign keys and selected descriptive attributes; the SQL file remains the complete source of truth.
+
+### 1. Media catalogue and classification
+
+```mermaid
+erDiagram
+    Universe |o..o{ Media : contains
+    Director ||..o{ Media : directs
+    Genre ||..o{ Media : "main genre"
+    Media ||--o| Movies : "movie subtype"
+    Media ||--o| Series : "series subtype"
+    Media ||--o{ Subgenre : "has subgenre"
+    Genre ||--o{ Subgenre : classifies
+    Media |o..o{ Media : "sequel parent"
+    Media |o..o{ Media : "remake parent"
+
+    Universe {
+        int universe_id PK
+        varchar universe_name
+    }
+    Director {
+        int director_id PK
+        varchar director_name
+    }
+    Genre {
+        int genre_id PK
+        varchar genre_name
+    }
+    Media {
+        int id PK
+        varchar title
+        date publish_date
+        decimal rating
+        int universe_id FK "nullable"
+        int director_id FK
+        int main_genre_id FK
+        int sequel_parent_id FK "nullable"
+        int remake_parent_id FK "nullable"
+    }
+    Movies {
+        int id PK, FK
+        decimal duration
+    }
+    Series {
+        int id PK, FK
+        int episode_number
+    }
+    Subgenre {
+        int id PK, FK
+        int genre_id PK, FK
+    }
+```
+
+Each media title has a director and main genre, may belong to a universe, and can have additional genres through `Subgenre`. The independent `sequel_parent_id` and `remake_parent_id` foreign keys reference `Media.id`, allowing multiple children to reference the same earlier title.
+
+### 2. Media, adaptations, cast and availability
+
+```mermaid
+erDiagram
+    Media ||--o{ Media_Book : "has source"
+    Book ||--o{ Media_Book : "is adapted"
+    Author |o..o{ Book : writes
+    Publisher |o..o{ Book : publishes
+    Media ||--o{ Media_Actor : features
+    Actor ||--o{ Media_Actor : performs
+    Media ||--o{ Media_Platform : "available on"
+    Platform ||--o{ Media_Platform : hosts
+
+    Media {
+        int id PK
+        varchar title
+    }
+    Book {
+        varchar ISBN PK
+        varchar book_title
+        int author_id FK "nullable"
+        int publisher_id FK "nullable"
+    }
+    Author {
+        int author_id PK
+        varchar author_name
+    }
+    Publisher {
+        int publisher_id PK
+        varchar publisher_name
+    }
+    Actor {
+        int actor_id PK
+        varchar actor_name
+    }
+    Platform {
+        int platform_id PK
+        varchar platform_name
+    }
+    Media_Book {
+        int id PK, FK
+        varchar ISBN PK, FK
+    }
+    Media_Actor {
+        int id PK, FK
+        int actor_id PK, FK
+    }
+    Media_Platform {
+        int id PK, FK
+        int platform_id PK, FK
+    }
+```
+
+The junction tables implement many-to-many associations. A book can be linked to several media adaptations, a title can have many actors, and a title may be available on several platforms. Each pair of foreign keys forms a composite primary key to prevent duplicate associations.
+
+### 3. User roles and watchlist
+
+```mermaid
+erDiagram
+    User ||--o| Developer : "developer subtype"
+    User ||--o| Admin : "admin subtype"
+    User ||--o| Normal_User : "normal user subtype"
+    Normal_User ||--o{ Watchlist : saves
+    Media ||--o{ Watchlist : "saved title"
+
+    User {
+        int accountID PK
+        varchar username UK
+        varchar gmail UK
+    }
+    Developer {
+        int accountID PK, FK
+        varchar contract
+    }
+    Admin {
+        int accountID PK, FK
+        varchar contract
+    }
+    Normal_User {
+        int accountID PK, FK
+    }
+    Watchlist {
+        int accountID PK, FK
+        int id PK, FK
+    }
+    Media {
+        int id PK
+        varchar title
+    }
+```
+
+The shared primary keys of the subtype tables reference their parent entities. `Watchlist` associates normal users with saved media and prevents duplicate saved titles through its composite primary key.
+
+**Design notes:** The proposal defines the user and media specializations as disjoint. The SQL table definitions enforce shared primary keys and referential integrity, but do not by themselves enforce mutual exclusion across sibling subtype tables. The implemented media schema uses `main_genre_id` for its main genre; nullable foreign keys are marked in the diagrams. The later [visits migration](media-universe-backend/sql/visits.sql) adds a JSON attribute to `Media` without changing its relationships.
+
 ## Database design highlights
 
 | Design concept | Project example |
